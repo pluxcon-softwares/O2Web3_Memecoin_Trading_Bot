@@ -1,0 +1,87 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+
+jobs:
+  lint-and-test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - run: npm ci
+      
+      - run: npx tsc -p tsconfig.main.json --noEmit
+        name: TypeCheck Main
+      
+      - run: npx tsc -p tsconfig.json --noEmit
+        name: TypeCheck Renderer
+      
+      - run: npx vitest run
+        name: Renderer Tests
+      
+      - run: npx vitest run --config vitest.config.main.ts
+        name: Main Process Tests
+
+  build:
+    needs: lint-and-test
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - run: npm ci
+      
+      - run: npm run build
+      
+      - name: Build Electron app
+        run: npx electron-builder --publish=never
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apex-${{ matrix.os }}
+          path: release/*
+
+  publish:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - run: npm ci
+      
+      - run: npm run build
+      
+      - name: Build and publish
+        run: npx electron-builder --publish=always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

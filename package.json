@@ -1,0 +1,48 @@
+{
+  "name": "o2web3-trading-bot",
+  "version": "0.2.0",
+  "description": "O2Web3 High-Frequency Memecoin Copy Trading Bot",
+  "author": "Philip Otoo - O2 WEB3 Dev",
+  "main": "dist/server/server/index.js",
+  "scripts": {
+    "dev": "concurrently \"vite\" \"set NODE_ENV=development && tsc -p tsconfig.main.json && node dist/server/server/index.js\"",
+    "build": "vite build && tsc -p tsconfig.main.json",
+    "build:renderer": "vite build",
+    "build:server": "tsc -p tsconfig.main.json",
+    "start": "set NODE_ENV=production&&node dist/server/server/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^14.3.1",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.25",
+    "@types/react": "^18.2.48",
+    "@types/react-dom": "^18.2.18",
+    "@types/ws": "^8.5.10",
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.17",
+    "concurrently": "^8.2.2",
+    "jsdom": "^24.1.3",
+    "postcss": "^8.4.33",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.12",
+    "vitest": "^1.6.1"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.98.4",
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "lightweight-charts": "^5.2.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "sql.js": "^1.14.1",
+    "ws": "^8.17.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1",
+    "esbuild": "0.25.2"
+  }
+}
