@@ -137,6 +137,12 @@ export const SWAP_RATE_LIMIT = 5;
 export const SWAP_RATE_WINDOW_MS = 60_000;
 
 export function requireAuth(req: Request, res: Response, next: () => void) {
+  // Static asset / SPA shell requests don't require auth — the client-side
+  // login gate and authenticated API routes enforce the vault lock.
+  if (!req.path.startsWith('/api/')) {
+    next();
+    return;
+  }
   if (!isAuthenticated()) {
     res.status(401).json({ error: 'Not authenticated' });
     return;
